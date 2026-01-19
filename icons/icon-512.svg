@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#0ea5e9"/>
+      <stop offset="100%" style="stop-color:#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#fef3c7"/>
+      <stop offset="100%" style="stop-color:#fde68a"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="512" height="512" rx="80" fill="url(#sky)"/>
+  <!-- Sun -->
+  <circle cx="390" cy="120" r="65" fill="#fbbf24" opacity="0.9"/>
+  <!-- Ocean waves -->
+  <ellipse cx="256" cy="350" rx="240" ry="55" fill="#06b6d4" opacity="0.6"/>
+  <ellipse cx="256" cy="375" rx="250" ry="65" fill="#0891b2" opacity="0.5"/>
+  <!-- Island/Beach -->
+  <ellipse cx="256" cy="420" rx="190" ry="70" fill="url(#sand)"/>
+  <!-- Palm tree trunk -->
+  <rect x="235" y="265" width="22" height="135" fill="#92400e" rx="5"/>
+  <!-- Palm leaves -->
+  <path d="M246 265 Q180 225 130 250" stroke="#16a34a" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M246 265 Q195 210 155 195" stroke="#22c55e" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M246 265 Q290 210 355 195" stroke="#22c55e" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M246 265 Q305 225 365 250" stroke="#16a34a" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M246 265 Q246 185 246 155" stroke="#22c55e" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <!-- Coconuts -->
+  <circle cx="238" cy="280" r="12" fill="#92400e"/>
+  <circle cx="262" cy="285" r="12" fill="#78350f"/>
+</svg>

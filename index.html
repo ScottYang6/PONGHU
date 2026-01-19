@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html class="light" lang="zh-TW">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+        name="viewport" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="澎湖旅遊" />
+    <meta name="theme-color" content="#0ea5e9" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+    <title>澎湖旅遊行程</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0ea5e9",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#0f172a",
+                    },
+                    fontFamily: {
+                        display: ["'Noto Sans TC'", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "1rem",
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 20px;
+            top: 24px;
+            bottom: -24px;
+            width: 2px;
+            background: #e2e8f0;
+        }
+
+        .dark .timeline-line {
+            background: #334155;
+        }
+
+        .day-content {
+            display: none;
+        }
+
+        .day-content.active {
+            display: block;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen pb-24 transition-colors duration-300">
+
+    <!-- 固定 Header -->
+    <header class="bg-white dark:bg-slate-800 pt-12 pb-6 px-4 shadow-sm sticky top-0 z-50">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <span class="text-3xl">🏝️</span> 澎湖四天三夜
+            </h1>
+            <button class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+                <span class="material-icons-outlined text-slate-500 dark:text-slate-300">more_horiz</span>
+            </button>
+        </div>
+
+        <!-- 日期選擇器 -->
+        <div class="flex gap-3 overflow-x-auto custom-scrollbar pb-2" id="dateTabs">
+            <button onclick="switchDay(0)" data-day="0"
+                class="day-tab flex-shrink-0 w-20 h-24 bg-primary rounded-2xl flex flex-col items-center justify-center text-white shadow-lg shadow-sky-200 dark:shadow-none">
+                <span class="text-xs opacity-80 mb-1">週四</span>
+                <span class="text-xl font-bold">5/21</span>
+            </button>
+            <button onclick="switchDay(1)" data-day="1"
+                class="day-tab flex-shrink-0 w-20 h-24 bg-slate-50 dark:bg-slate-700 rounded-2xl flex flex-col items-center justify-center border border-slate-100 dark:border-slate-600">
+                <span class="text-xs text-slate-500 dark:text-slate-400 mb-1">週五</span>
+                <span class="text-xl font-bold">5/22</span>
+            </button>
+            <button onclick="switchDay(2)" data-day="2"
+                class="day-tab flex-shrink-0 w-20 h-24 bg-slate-50 dark:bg-slate-700 rounded-2xl flex flex-col items-center justify-center border border-slate-100 dark:border-slate-600">
+                <span class="text-xs text-slate-500 dark:text-slate-400 mb-1">週六</span>
+                <span class="text-xl font-bold">5/23</span>
+            </button>
+            <button onclick="switchDay(3)" data-day="3"
+                class="day-tab flex-shrink-0 w-20 h-24 bg-slate-50 dark:bg-slate-700 rounded-2xl flex flex-col items-center justify-center border border-slate-100 dark:border-slate-600">
+                <span class="text-xs text-slate-500 dark:text-slate-400 mb-1">週日</span>
+                <span class="text-xl font-bold">5/24</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="px-4 py-6">
+        <!-- 天氣預報 -->
+        <div
+            class="mb-8 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-800 dark:to-slate-800 p-4 rounded-3xl border border-orange-100 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="material-icons-outlined text-orange-500">wb_sunny</span>
+                    <span class="font-medium">澎湖天氣預報</span>
+                </div>
+                <span class="text-xs text-slate-500">查看詳細</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+                <div class="text-center">
+                    <p class="text-[10px] text-slate-400 mb-1">5/21</p>
+                    <div class="text-lg mb-1">🌤️</div>
+                    <p class="text-xs font-bold">24-28°</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-[10px] text-slate-400 mb-1">5/22</p>
+                    <div class="text-lg mb-1">☀️</div>
+                    <p class="text-xs font-bold">25-29°</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-[10px] text-slate-400 mb-1">5/23</p>
+                    <div class="text-lg mb-1">🌤️</div>
+                    <p class="text-xs font-bold">24-28°</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-[10px] text-slate-400 mb-1">5/24</p>
+                    <div class="text-lg mb-1">⛅</div>
+                    <p class="text-xs font-bold">23-27°</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day 1: 5/21 -->
+        <div id="day0" class="day-content active space-y-6 relative">
+            <!-- 台中→澎湖 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white ring-4 ring-white dark:ring-slate-900 shadow-md">
+                        <span class="material-icons-outlined text-sm">flight_takeoff</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-primary">07:30 - 08:15</span>
+                            <h3 class="text-lg font-bold mt-1">台中 → 澎湖</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 text-[10px] font-bold rounded-lg uppercase">交通</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">台中機場起飛，抵達澎湖機場</p>
+                </div>
+            </div>
+
+            <!-- 康倪海洋生技 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">aquarium</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">09:00 - 11:00</span>
+                            <h3 class="text-lg font-bold mt-1">康倪海洋生技 丑丑館</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold rounded-lg uppercase">景點</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">海洋生態體驗園區，觀察可愛小丑魚</p>
+                </div>
+            </div>
+
+            <!-- 星光海洋牧場 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">restaurant</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">11:30 - 14:00</span>
+                            <h3 class="text-lg font-bold mt-1">星光海洋牧場</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 text-[10px] font-bold rounded-lg uppercase">午餐</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">海上牧場體驗，烤牡蠣吃到飽</p>
+                </div>
+            </div>
+
+            <!-- 隘門沙灘 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">beach_access</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">14:00 - 17:30</span>
+                            <h3 class="text-lg font-bold mt-1">隘門沙灘 & 及林春咖啡</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold rounded-lg uppercase">景點</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">享受金色沙灘與林間靜謐咖啡時光</p>
+                </div>
+            </div>
+
+            <!-- 日新餐廳 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">dinner_dining</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">17:30 - 19:30</span>
+                            <h3 class="text-lg font-bold mt-1">日新餐廳</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 text-[10px] font-bold rounded-lg uppercase">晚餐</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">在地特色海鮮料理</p>
+                </div>
+            </div>
+
+            <!-- 花火節 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">celebration</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">21:00</span>
+                            <h3 class="text-lg font-bold mt-1">花火節煙火施放</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-pink-100 dark:bg-pink-900 text-pink-600 dark:text-pink-300 text-[10px] font-bold rounded-lg uppercase">活動</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">澎湖國際海上花火節</p>
+                </div>
+            </div>
+
+            <!-- 回民宿 -->
+            <div class="relative flex gap-6">
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">hotel</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">22:00</span>
+                            <h3 class="text-lg font-bold mt-1">宸楓民宿</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold rounded-lg uppercase">住宿</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">回民宿休息</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day 2: 5/22 -->
+        <div id="day1" class="day-content space-y-6 relative">
+            <!-- 赤崁往吉貝 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white ring-4 ring-white dark:ring-slate-900 shadow-md">
+                        <span class="material-icons-outlined text-sm">directions_boat</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-primary">07:00 - 08:00</span>
+                            <h3 class="text-lg font-bold mt-1">赤崁 → 吉貝</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 text-[10px] font-bold rounded-lg uppercase">交通</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">搭船前往吉貝嶼</p>
+                </div>
+            </div>
+
+            <!-- 吉貝環島 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">pool</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">08:00 - 12:00</span>
+                            <h3 class="text-lg font-bold mt-1">吉貝環島 & 水上活動</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold rounded-lg uppercase">景點</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">環島遊覽、刺激水上活動體驗</p>
+                </div>
+            </div>
+
+            <!-- 吉貝別野餐廳 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">restaurant</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">12:00 - 14:00</span>
+                            <h3 class="text-lg font-bold mt-1">吉貝別野餐廳</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 text-[10px] font-bold rounded-lg uppercase">午餐</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">吉貝在地美食</p>
+                </div>
+            </div>
+
+            <!-- 吉貝往赤崁 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">directions_boat</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">14:00 - 16:00</span>
+                            <h3 class="text-lg font-bold mt-1">吉貝 → 赤崁</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 text-[10px] font-bold rounded-lg uppercase">交通</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">搭船返回（14:00開船）</p>
+                </div>
+            </div>
+
+            <!-- 民宿休息 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">explore</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">16:00 - 18:00</span>
+                            <h3 class="text-lg font-bold mt-1">民宿休息 & 市區自由行</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-slate-100 dark:bg-slate-600 text-slate-600 dark:text-slate-300 text-[10px] font-bold rounded-lg uppercase">自由</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">休息片刻，自由探索市區</p>
+                </div>
+            </div>
+
+            <!-- 喜來登 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">dinner_dining</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">18:00 - 21:00</span>
+                            <h3 class="text-lg font-bold mt-1">喜來登吃到飽</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 text-[10px] font-bold rounded-lg uppercase">晚餐</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">喜來登酒店自助餐</p>
+                </div>
+            </div>
+
+            <!-- 回民宿 -->
+            <div class="relative flex gap-6">
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">hotel</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">21:00</span>
+                            <h3 class="text-lg font-bold mt-1">宸楓民宿</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold rounded-lg uppercase">住宿</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">回民宿休息</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day 3: 5/23 -->
+        <div id="day2" class="day-content space-y-6 relative">
+            <!-- 澎湖水族館 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white ring-4 ring-white dark:ring-slate-900 shadow-md">
+                        <span class="material-icons-outlined text-sm">water</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-primary">08:00 - 11:00</span>
+                            <h3 class="text-lg font-bold mt-1">澎湖水族館</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold rounded-lg uppercase">景點</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">探索海洋生態</p>
+                </div>
+            </div>
+
+            <!-- 清峰海鮮 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">restaurant</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">11:00 - 13:00</span>
+                            <h3 class="text-lg font-bold mt-1">清峰海鮮</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 text-[10px] font-bold rounded-lg uppercase">午餐</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">新鮮海鮮料理</p>
+                </div>
+            </div>
+
+            <!-- 跨海大橋 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">landscape</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">13:00 - 14:00</span>
+                            <h3 class="text-lg font-bold mt-1">跨海大橋</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold rounded-lg uppercase">景點</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">澎湖著名地標，連接白沙與西嶼</p>
+                </div>
+            </div>
+
+            <!-- 二崁古厝 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">temple_buddhist</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">14:00 - 17:00</span>
+                            <h3 class="text-lg font-bold mt-1">二崁陳家古厝 & 大菓葉玄武岩</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold rounded-lg uppercase">景點</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">傳統閩南建築與壯觀玄武岩柱狀節理</p>
+                </div>
+            </div>
+
+            <!-- 回市區 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">directions_car</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">17:00 - 18:00</span>
+                            <h3 class="text-lg font-bold mt-1">回市區</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 text-[10px] font-bold rounded-lg uppercase">交通</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">返回馬公市區</p>
+                </div>
+            </div>
+
+            <!-- 船尾燒烤 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">dinner_dining</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">18:00 - 20:00</span>
+                            <h3 class="text-lg font-bold mt-1">船尾燒烤</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 text-[10px] font-bold rounded-lg uppercase">晚餐</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">海鮮燒烤大餐</p>
+                </div>
+            </div>
+
+            <!-- 夜釣小管 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">nightlight</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">20:00 - 22:00</span>
+                            <h3 class="text-lg font-bold mt-1">夜釣小管 / 逛街</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-pink-100 dark:bg-pink-900 text-pink-600 dark:text-pink-300 text-[10px] font-bold rounded-lg uppercase">活動</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">夜釣體驗或市區逛街採買</p>
+                </div>
+            </div>
+
+            <!-- 回民宿 -->
+            <div class="relative flex gap-6">
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">hotel</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">22:00</span>
+                            <h3 class="text-lg font-bold mt-1">宸楓民宿</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold rounded-lg uppercase">住宿</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">回民宿休息</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day 4: 5/24 -->
+        <div id="day3" class="day-content space-y-6 relative">
+            <!-- 觀音亭 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white ring-4 ring-white dark:ring-slate-900 shadow-md">
+                        <span class="material-icons-outlined text-sm">temple_buddhist</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-primary">08:00 - 09:00</span>
+                            <h3 class="text-lg font-bold mt-1">觀音亭</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold rounded-lg uppercase">景點</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">澎湖花火節主場地、海濱美景</p>
+                </div>
+            </div>
+
+            <!-- 篤行十村 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">home_work</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">09:00 - 10:00</span>
+                            <h3 class="text-lg font-bold mt-1">篤行十村</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold rounded-lg uppercase">景點</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">全台最古老眷村、張雨生及潘安邦故居</p>
+                </div>
+            </div>
+
+            <!-- 澎湖老街 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">storefront</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">10:00 - 12:00</span>
+                            <h3 class="text-lg font-bold mt-1">澎湖老街</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold rounded-lg uppercase">景點</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">中央街、四眼井、天后宮</p>
+                </div>
+            </div>
+
+            <!-- 漁翁小吃部 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">restaurant</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">12:00 - 14:00</span>
+                            <h3 class="text-lg font-bold mt-1">漁翁小吃部</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 text-[10px] font-bold rounded-lg uppercase">午餐</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">在地小吃美食</p>
+                </div>
+            </div>
+
+            <!-- 免稅店 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">shopping_bag</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">14:00 - 16:00</span>
+                            <h3 class="text-lg font-bold mt-1">澎坊免稅店</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-pink-100 dark:bg-pink-900 text-pink-600 dark:text-pink-300 text-[10px] font-bold rounded-lg uppercase">購物</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">澎坊購物休閒廣場</p>
+                </div>
+            </div>
+
+            <!-- 前往機場 -->
+            <div class="relative flex gap-6">
+                <div class="timeline-line"></div>
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 border-2 border-primary shadow-sm">
+                        <span class="material-icons-outlined text-primary text-sm">directions_car</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">16:00 - 17:35</span>
+                            <h3 class="text-lg font-bold mt-1">前往機場</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 text-[10px] font-bold rounded-lg uppercase">交通</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">前往澎湖機場準備登機</p>
+                </div>
+            </div>
+
+            <!-- 澎湖→台中 -->
+            <div class="relative flex gap-6">
+                <div class="relative z-10 w-10 flex flex-col items-center">
+                    <div
+                        class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white ring-4 ring-white dark:ring-slate-900 shadow-md">
+                        <span class="material-icons-outlined text-sm">flight_land</span>
+                    </div>
+                </div>
+                <div
+                    class="flex-1 bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-50 dark:border-slate-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-primary">17:35 - 18:15</span>
+                            <h3 class="text-lg font-bold mt-1">澎湖 → 台中</h3>
+                        </div>
+                        <span
+                            class="px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 text-[10px] font-bold rounded-lg uppercase">交通</span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">澎湖機場起飛，返抵台中 ✈️</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部導航 -->
+    <nav
+        class="fixed bottom-0 left-0 right-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 px-6 py-4 flex justify-between items-center z-50">
+        <button class="flex flex-col items-center gap-1 text-slate-400">
+            <span class="material-icons-outlined">home</span>
+            <span class="text-[10px]">首頁</span>
+        </button>
+        <button class="flex flex-col items-center gap-1 text-primary">
+            <span class="material-icons-outlined">event_note</span>
+            <span class="text-[10px] font-bold">行程</span>
+        </button>
+        <button class="flex flex-col items-center gap-1 text-slate-400">
+            <span class="material-icons-outlined">map</span>
+            <span class="text-[10px]">地圖</span>
+        </button>
+        <button class="flex flex-col items-center gap-1 text-slate-400">
+            <span class="material-icons-outlined">person_outline</span>
+            <span class="text-[10px]">我的</span>
+        </button>
+    </nav>
+
+    <!-- 浮動新增按鈕 -->
+    <button
+        class="fixed bottom-24 right-6 w-14 h-14 bg-primary text-white rounded-full shadow-xl shadow-sky-300 dark:shadow-none flex items-center justify-center z-40 transform active:scale-95 transition-transform">
+        <span class="material-icons-outlined">add</span>
+    </button>
+
+    <script>
+        function switchDay(dayIndex) {
+            // 更新 tab 樣式
+            document.querySelectorAll('.day-tab').forEach((tab, index) => {
+                if (index === dayIndex) {
+                    tab.className = 'day-tab flex-shrink-0 w-20 h-24 bg-primary rounded-2xl flex flex-col items-center justify-center text-white shadow-lg shadow-sky-200 dark:shadow-none';
+                    tab.querySelector('span:first-child').className = 'text-xs opacity-80 mb-1';
+                } else {
+                    tab.className = 'day-tab flex-shrink-0 w-20 h-24 bg-slate-50 dark:bg-slate-700 rounded-2xl flex flex-col items-center justify-center border border-slate-100 dark:border-slate-600';
+                    tab.querySelector('span:first-child').className = 'text-xs text-slate-500 dark:text-slate-400 mb-1';
+                }
+            });
+
+            // 切換內容
+            document.querySelectorAll('.day-content').forEach((content, index) => {
+                content.classList.toggle('active', index === dayIndex);
+            });
+
+            // 滾動到頂部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 註冊 Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('SW registered:', reg.scope))
+                    .catch(err => console.log('SW registration failed:', err));
+            });
+        }
+    </script>
+</body>
+
+</html>
