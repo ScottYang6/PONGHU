@@ -17,6 +17,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
         rel="stylesheet" />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         tailwind.config = {
             darkMode: "class",
@@ -66,6 +69,42 @@
 
         .day-content.active {
             display: block;
+        }
+
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        .location-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .location-card:active {
+            transform: scale(0.98);
+        }
+
+        .modal-overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            transform: translateY(100%);
+            transition: transform 0.3s ease-out;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
         }
     </style>
 </head>
@@ -820,24 +859,216 @@
         </div>
     </main>
 
+    <!-- 地點列表頁 -->
+    <section id="locations-page" class="page-content px-4 py-6 pb-24">
+        <div class="pt-12 mb-6">
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <span class="text-3xl">📍</span> 旅遊景點
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 text-sm mt-2">點擊查看詳細介紹</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <!-- 康倪海洋生技 -->
+            <div onclick="showLocationDetail('konnie')"
+                class="location-card bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer">
+                <div class="text-3xl mb-2">🐠</div>
+                <h3 class="font-bold text-sm mb-1">康倪海洋生技</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">丑丑館，觀察可愛小丑魚</p>
+                <span
+                    class="inline-block mt-2 px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] rounded-full">景點</span>
+            </div>
+
+            <!-- 星光海洋牧場 -->
+            <div onclick="showLocationDetail('starlight')"
+                class="location-card bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer">
+                <div class="text-3xl mb-2">🦪</div>
+                <h3 class="font-bold text-sm mb-1">星光海洋牧場</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">海上牧場，烤牡蠣吃到飽</p>
+                <span
+                    class="inline-block mt-2 px-2 py-0.5 bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 text-[10px] rounded-full">餐廳</span>
+            </div>
+
+            <!-- 隘門沙灘 -->
+            <div onclick="showLocationDetail('aimen')"
+                class="location-card bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer">
+                <div class="text-3xl mb-2">🏖️</div>
+                <h3 class="font-bold text-sm mb-1">隘門沙灘</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">金色沙灘與及林春咖啡</p>
+                <span
+                    class="inline-block mt-2 px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] rounded-full">景點</span>
+            </div>
+
+            <!-- 吉貝嶼 -->
+            <div onclick="showLocationDetail('jibei')"
+                class="location-card bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer">
+                <div class="text-3xl mb-2">🏝️</div>
+                <h3 class="font-bold text-sm mb-1">吉貝嶼</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">環島遊覽、水上活動</p>
+                <span
+                    class="inline-block mt-2 px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] rounded-full">景點</span>
+            </div>
+
+            <!-- 澎湖水族館 -->
+            <div onclick="showLocationDetail('aquarium')"
+                class="location-card bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer">
+                <div class="text-3xl mb-2">🐋</div>
+                <h3 class="font-bold text-sm mb-1">澎湖水族館</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">探索海洋生態</p>
+                <span
+                    class="inline-block mt-2 px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] rounded-full">景點</span>
+            </div>
+
+            <!-- 跨海大橋 -->
+            <div onclick="showLocationDetail('bridge')"
+                class="location-card bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer">
+                <div class="text-3xl mb-2">🌉</div>
+                <h3 class="font-bold text-sm mb-1">跨海大橋</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">澎湖著名地標</p>
+                <span
+                    class="inline-block mt-2 px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] rounded-full">景點</span>
+            </div>
+
+            <!-- 二崁古厝 -->
+            <div onclick="showLocationDetail('erkan')"
+                class="location-card bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer">
+                <div class="text-3xl mb-2">🏛️</div>
+                <h3 class="font-bold text-sm mb-1">二崁陳家古厝</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">傳統閩南建築</p>
+                <span
+                    class="inline-block mt-2 px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] rounded-full">景點</span>
+            </div>
+
+            <!-- 大菓葉玄武岩 -->
+            <div onclick="showLocationDetail('basalt')"
+                class="location-card bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer">
+                <div class="text-3xl mb-2">🪨</div>
+                <h3 class="font-bold text-sm mb-1">大菓葉玄武岩</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">壯觀柱狀節理</p>
+                <span
+                    class="inline-block mt-2 px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] rounded-full">景點</span>
+            </div>
+
+            <!-- 觀音亭 -->
+            <div onclick="showLocationDetail('guanyin')"
+                class="location-card bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer">
+                <div class="text-3xl mb-2">🎆</div>
+                <h3 class="font-bold text-sm mb-1">觀音亭</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">花火節主場地</p>
+                <span
+                    class="inline-block mt-2 px-2 py-0.5 bg-pink-100 dark:bg-pink-900 text-pink-600 dark:text-pink-300 text-[10px] rounded-full">活動</span>
+            </div>
+
+            <!-- 篤行十村 -->
+            <div onclick="showLocationDetail('duxing')"
+                class="location-card bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer">
+                <div class="text-3xl mb-2">🏘️</div>
+                <h3 class="font-bold text-sm mb-1">篤行十村</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">全台最古老眷村</p>
+                <span
+                    class="inline-block mt-2 px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] rounded-full">景點</span>
+            </div>
+
+            <!-- 澎湖老街 -->
+            <div onclick="showLocationDetail('oldstreet')"
+                class="location-card bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer">
+                <div class="text-3xl mb-2">🏮</div>
+                <h3 class="font-bold text-sm mb-1">澎湖老街</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">中央街、四眼井、天后宮</p>
+                <span
+                    class="inline-block mt-2 px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 text-[10px] rounded-full">景點</span>
+            </div>
+
+            <!-- 澎坊免稅店 -->
+            <div onclick="showLocationDetail('dutyfree')"
+                class="location-card bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer">
+                <div class="text-3xl mb-2">🛍️</div>
+                <h3 class="font-bold text-sm mb-1">澎坊免稅店</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">購物休閒廣場</p>
+                <span
+                    class="inline-block mt-2 px-2 py-0.5 bg-pink-100 dark:bg-pink-900 text-pink-600 dark:text-pink-300 text-[10px] rounded-full">購物</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 地圖頁 -->
+    <section id="map-page" class="page-content">
+        <div class="pt-12 px-4 mb-4">
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <span class="text-3xl">🗺️</span> 旅程地圖
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 text-sm mt-2">四天三夜停留點與路線</p>
+        </div>
+        <div id="travel-map" class="w-full" style="height: calc(100vh - 180px);"></div>
+    </section>
+
+    <!-- 地點詳情 Modal -->
+    <div id="location-modal" class="modal-overlay fixed inset-0 bg-black/50 z-[100] flex items-end"
+        onclick="closeModal()">
+        <div class="modal-content bg-white dark:bg-slate-800 w-full rounded-t-3xl max-h-[80vh] overflow-y-auto"
+            onclick="event.stopPropagation()">
+            <div
+                class="sticky top-0 bg-white dark:bg-slate-800 p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
+                <h2 id="modal-title" class="text-xl font-bold"></h2>
+                <button onclick="closeModal()"
+                    class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+                    <span class="material-icons-outlined text-slate-500">close</span>
+                </button>
+            </div>
+            <div class="p-6">
+                <div id="modal-icon" class="text-6xl mb-4"></div>
+                <div id="modal-tag" class="inline-block mb-4"></div>
+                <p id="modal-day" class="text-sm text-primary font-bold mb-2"></p>
+                <p id="modal-description" class="text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 備註頁（行李清單） -->
+    <section id="notes-page" class="page-content px-4 py-6 pb-24">
+        <div class="pt-12 mb-6">
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <span class="text-3xl">🧳</span> 行李清單
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 text-sm mt-2">勾選已準備好的物品</p>
+        </div>
+
+        <!-- 新增行李輸入 -->
+        <div class="flex gap-2 mb-6">
+            <input type="text" id="new-item-input" placeholder="輸入要帶的物品..."
+                class="flex-1 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary" />
+            <button onclick="addLuggageItem()"
+                class="px-4 py-3 bg-primary text-white rounded-xl font-bold flex items-center gap-1">
+                <span class="material-icons-outlined text-sm">add</span> 新增
+            </button>
+        </div>
+
+        <!-- 行李清單 -->
+        <div id="luggage-list" class="space-y-3">
+            <!-- 預設項目 -->
+        </div>
+    </section>
+
     <!-- 底部導航 -->
     <nav
         class="fixed bottom-0 left-0 right-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 px-6 py-4 flex justify-between items-center z-50">
-        <button class="flex flex-col items-center gap-1 text-slate-400">
+        <button id="nav-home" onclick="showPage('home')" class="nav-btn flex flex-col items-center gap-1 text-primary">
             <span class="material-icons-outlined">home</span>
-            <span class="text-[10px]">首頁</span>
+            <span class="text-[10px] font-bold">首頁</span>
         </button>
-        <button class="flex flex-col items-center gap-1 text-primary">
-            <span class="material-icons-outlined">event_note</span>
-            <span class="text-[10px] font-bold">行程</span>
+        <button id="nav-locations" onclick="showPage('locations')"
+            class="nav-btn flex flex-col items-center gap-1 text-slate-400">
+            <span class="material-icons-outlined">place</span>
+            <span class="text-[10px]">地點</span>
         </button>
-        <button class="flex flex-col items-center gap-1 text-slate-400">
+        <button id="nav-map" onclick="showPage('map')" class="nav-btn flex flex-col items-center gap-1 text-slate-400">
             <span class="material-icons-outlined">map</span>
             <span class="text-[10px]">地圖</span>
         </button>
-        <button class="flex flex-col items-center gap-1 text-slate-400">
-            <span class="material-icons-outlined">person_outline</span>
-            <span class="text-[10px]">我的</span>
+        <button id="nav-notes" onclick="showPage('notes')"
+            class="nav-btn flex flex-col items-center gap-1 text-slate-400">
+            <span class="material-icons-outlined">checklist</span>
+            <span class="text-[10px]">備註</span>
         </button>
     </nav>
 
@@ -848,8 +1079,38 @@
     </button>
 
     <script>
+        // ===== 頁面切換 =====
+        let currentPage = 'home';
+        let map = null;
+
+        function showPage(page) {
+            currentPage = page;
+
+            // 隱藏所有頁面內容
+            document.querySelector('header').style.display = page === 'home' ? 'block' : 'none';
+            document.querySelector('main').style.display = page === 'home' ? 'block' : 'none';
+            document.getElementById('locations-page').classList.toggle('active', page === 'locations');
+            document.getElementById('map-page').classList.toggle('active', page === 'map');
+            document.getElementById('notes-page').classList.toggle('active', page === 'notes');
+
+            // 更新導航按鈕樣式
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.id === `nav-${page}`;
+                btn.classList.toggle('text-primary', isActive);
+                btn.classList.toggle('text-slate-400', !isActive);
+                btn.querySelector('span:last-child').classList.toggle('font-bold', isActive);
+            });
+
+            // 初始化地圖（首次進入時）
+            if (page === 'map' && !map) {
+                initMap();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ===== 日期切換 =====
         function switchDay(dayIndex) {
-            // 更新 tab 樣式
             document.querySelectorAll('.day-tab').forEach((tab, index) => {
                 if (index === dayIndex) {
                     tab.className = 'day-tab flex-shrink-0 w-20 h-24 bg-primary rounded-2xl flex flex-col items-center justify-center text-white shadow-lg shadow-sky-200 dark:shadow-none';
@@ -860,14 +1121,188 @@
                 }
             });
 
-            // 切換內容
             document.querySelectorAll('.day-content').forEach((content, index) => {
                 content.classList.toggle('active', index === dayIndex);
             });
 
-            // 滾動到頂部
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+
+        // ===== 地點詳情 =====
+        const locations = {
+            konnie: { icon: '🐠', title: '康倪海洋生技 丑丑館', tag: '景點', tagClass: 'bg-emerald-100 text-emerald-600', day: 'Day 1 (5/21) 09:00-11:00', desc: '康倪海洋生技觀光工廠內的「丑丑館」是澎湖必訪的親子景點。館內飼養了數百隻可愛的小丑魚，還有各種海洋生物的互動體驗區。遊客可以近距離觀察小丑魚的生態習性，了解海洋保育知識，是寓教於樂的好地方。' },
+            starlight: { icon: '🦪', title: '星光海洋牧場', tag: '餐廳', tagClass: 'bg-orange-100 text-orange-600', day: 'Day 1 (5/21) 11:30-14:00', desc: '星光海洋牧場位於澎湖內海，搭乘接駁船約10分鐘即可抵達。這裡提供新鮮的烤牡蠣、海鮮粥吃到飽，還可以體驗釣花枝、餵魚等海上活動。坐在海上箱網上享用鮮甜的牡蠣，是澎湖獨特的美食體驗。' },
+            aimen: { icon: '🏖️', title: '隘門沙灘 & 及林春咖啡', tag: '景點', tagClass: 'bg-emerald-100 text-emerald-600', day: 'Day 1 (5/21) 14:00-17:30', desc: '隘門沙灘擁有綿延數公里的金色細沙，是澎湖最美的沙灘之一。沙質細緻、海水清澈湛藍，非常適合戲水和拍照。旁邊的及林春咖啡隱身在木麻黃林間，提供悠閒的咖啡時光，是午後放鬆的絕佳去處。' },
+            jibei: { icon: '🏝️', title: '吉貝嶼', tag: '景點', tagClass: 'bg-emerald-100 text-emerald-600', day: 'Day 2 (5/22) 07:00-14:00', desc: '吉貝嶼是澎湖北海最大的島嶼，以金黃色的沙尾沙灘聞名。這裡有豐富的水上活動，包括香蕉船、水上摩托車、浮潛等。環島一圈可以欣賞傳統石滬、古厝聚落，體驗純樸的漁村風情。' },
+            aquarium: { icon: '🐋', title: '澎湖水族館', tag: '景點', tagClass: 'bg-emerald-100 text-emerald-600', day: 'Day 3 (5/23) 08:00-11:00', desc: '澎湖水族館是台灣離島最大的水族館，館內展示超過200種海洋生物。最具特色的是14公尺長的海底隧道，可以近距離觀賞鯊魚、魟魚悠游。每日定時有餵食秀和導覽解說，是認識澎湖海洋生態的最佳場所。' },
+            bridge: { icon: '🌉', title: '跨海大橋', tag: '景點', tagClass: 'bg-emerald-100 text-emerald-600', day: 'Day 3 (5/23) 13:00-14:00', desc: '澎湖跨海大橋連接白沙鄉與西嶼鄉，全長2,494公尺，曾是遠東第一長的跨海大橋。橋上可以欣賞壯闘的海峽風光，橋頭兩端都有觀景台和地標石碑，是遊客必訪的打卡景點。' },
+            erkan: { icon: '🏛️', title: '二崁陳家古厝', tag: '景點', tagClass: 'bg-emerald-100 text-emerald-600', day: 'Day 3 (5/23) 14:00-17:00', desc: '二崁聚落保存區是澎湖最完整的傳統閩南式建築群，已有300多年歷史。這裡的古厝以咾咕石和玄武岩建造，巷弄間充滿古樸韻味。聚落內有各式特色小店，販售杏仁茶、二崁傳香等在地特產。' },
+            basalt: { icon: '🪨', title: '大菓葉玄武岩', tag: '景點', tagClass: 'bg-emerald-100 text-emerald-600', day: 'Day 3 (5/23) 14:00-17:00', desc: '大菓葉玄武岩是澎湖最壯觀的地質景觀之一。整齊排列的柱狀玄武岩高達10公尺，形成天然的巨大石牆，是火山熔岩冷卻收縮形成的奇景。雨後岩壁前會形成倒影水潭，更添詩意。' },
+            guanyin: { icon: '🎆', title: '觀音亭', tag: '活動', tagClass: 'bg-pink-100 text-pink-600', day: 'Day 1 (5/21) 21:00 & Day 4 (5/24) 08:00-09:00', desc: '觀音亭是澎湖國際海上花火節的主場地，也是欣賞西嶼落日的絕佳地點。廟前的彩虹橋在夜晚會點燈，配合煙火施放，美不勝收。白天這裡則是當地人運動休閒的好去處，海濱步道適合漫步。' },
+            duxing: { icon: '🏘️', title: '篤行十村', tag: '景點', tagClass: 'bg-emerald-100 text-emerald-600', day: 'Day 4 (5/24) 09:00-10:00', desc: '篤行十村是全台灣最古老的眷村，始建於日治時期。這裡是歌手張雨生和潘安邦的故鄉，現已改建為文創園區。園區內保留了眷村的懷舊氛圍，有特色咖啡店、文創商店和張雨生紀念館。' },
+            oldstreet: { icon: '🏮', title: '澎湖老街', tag: '景點', tagClass: 'bg-emerald-100 text-emerald-600', day: 'Day 4 (5/24) 10:00-12:00', desc: '澎湖老街（中央街）是台灣最早的漢人街道之一，已有400年歷史。這裡有全台最古老的媽祖廟「天后宮」、神奇的四眼井，以及各式傳統小吃。漫步老街，感受澎湖數百年的歷史底蘊。' },
+            dutyfree: { icon: '🛍️', title: '澎坊免稅店', tag: '購物', tagClass: 'bg-pink-100 text-pink-600', day: 'Day 4 (5/24) 14:00-16:00', desc: '澎坊免稅購物中心是澎湖唯一的免稅店，位於馬公市區。這裡販售各種國際精品、化妝品、菸酒等免稅商品。憑登機證可以享受優惠價格，是離開澎湖前採買伴手禮的好地方。' }
+        };
+
+        function showLocationDetail(id) {
+            const loc = locations[id];
+            if (!loc) return;
+
+            document.getElementById('modal-title').textContent = loc.title;
+            document.getElementById('modal-icon').textContent = loc.icon;
+            document.getElementById('modal-tag').innerHTML = `<span class="px-3 py-1 ${loc.tagClass} text-sm font-bold rounded-full">${loc.tag}</span>`;
+            document.getElementById('modal-day').textContent = loc.day;
+            document.getElementById('modal-description').textContent = loc.desc;
+            document.getElementById('location-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('location-modal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ===== 地圖功能 =====
+        function initMap() {
+            map = L.map('travel-map').setView([23.571, 119.579], 11);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            // 停留點座標
+            const stops = [
+                { name: '澎湖機場', lat: 23.5687, lng: 119.6276, day: 1, icon: '✈️' },
+                { name: '康倪海洋生技', lat: 23.5912, lng: 119.6156, day: 1, icon: '🐠' },
+                { name: '星光海洋牧場', lat: 23.5634, lng: 119.5832, day: 1, icon: '🦪' },
+                { name: '隘門沙灘', lat: 23.5545, lng: 119.6234, day: 1, icon: '🏖️' },
+                { name: '觀音亭', lat: 23.5671, lng: 119.5612, day: 1, icon: '🎆' },
+                { name: '赤崁碼頭', lat: 23.6512, lng: 119.6089, day: 2, icon: '⛵' },
+                { name: '吉貝嶼', lat: 23.7234, lng: 119.6123, day: 2, icon: '🏝️' },
+                { name: '澎湖水族館', lat: 23.6234, lng: 119.6012, day: 3, icon: '🐋' },
+                { name: '跨海大橋', lat: 23.5989, lng: 119.5234, day: 3, icon: '🌉' },
+                { name: '二崁古厝', lat: 23.5756, lng: 119.4823, day: 3, icon: '🏛️' },
+                { name: '大菓葉玄武岩', lat: 23.5612, lng: 119.4756, day: 3, icon: '🪨' },
+                { name: '篤行十村', lat: 23.5634, lng: 119.5589, day: 4, icon: '🏘️' },
+                { name: '澎湖老街', lat: 23.5656, lng: 119.5634, day: 4, icon: '🏮' },
+                { name: '澎坊免稅店', lat: 23.5678, lng: 119.5656, day: 4, icon: '🛍️' }
+            ];
+
+            // 每日顏色
+            const dayColors = { 1: '#3b82f6', 2: '#22c55e', 3: '#f59e0b', 4: '#ef4444' };
+
+            // 添加標記
+            stops.forEach(stop => {
+                const marker = L.marker([stop.lat, stop.lng]).addTo(map);
+                marker.bindPopup(`<div class="text-center"><div class="text-2xl">${stop.icon}</div><div class="font-bold">${stop.name}</div><div class="text-xs text-slate-500">Day ${stop.day}</div></div>`);
+            });
+
+            // 繪製每日路線
+            const day1Route = stops.filter(s => s.day === 1).map(s => [s.lat, s.lng]);
+            const day2Route = stops.filter(s => s.day === 2).map(s => [s.lat, s.lng]);
+            const day3Route = stops.filter(s => s.day === 3).map(s => [s.lat, s.lng]);
+            const day4Route = stops.filter(s => s.day === 4).map(s => [s.lat, s.lng]);
+
+            L.polyline(day1Route, { color: dayColors[1], weight: 3, opacity: 0.8, dashArray: '10, 5' }).addTo(map);
+            L.polyline(day2Route, { color: dayColors[2], weight: 3, opacity: 0.8, dashArray: '10, 5' }).addTo(map);
+            L.polyline(day3Route, { color: dayColors[3], weight: 3, opacity: 0.8, dashArray: '10, 5' }).addTo(map);
+            L.polyline(day4Route, { color: dayColors[4], weight: 3, opacity: 0.8, dashArray: '10, 5' }).addTo(map);
+
+            // 圖例
+            const legend = L.control({ position: 'bottomleft' });
+            legend.onAdd = function () {
+                const div = L.DomUtil.create('div', 'bg-white dark:bg-slate-800 p-2 rounded-lg shadow-lg text-xs');
+                div.innerHTML = `
+                    <div class="font-bold mb-1">路線圖例</div>
+                    <div><span style="color:${dayColors[1]}">━━</span> Day 1</div>
+                    <div><span style="color:${dayColors[2]}">━━</span> Day 2</div>
+                    <div><span style="color:${dayColors[3]}">━━</span> Day 3</div>
+                    <div><span style="color:${dayColors[4]}">━━</span> Day 4</div>
+                `;
+                return div;
+            };
+            legend.addTo(map);
+        }
+
+        // ===== 行李清單 =====
+        const defaultItems = [
+            { id: 1, text: '身分證/護照', checked: false },
+            { id: 2, text: '機票/船票', checked: false },
+            { id: 3, text: '換洗衣物', checked: false },
+            { id: 4, text: '防曬乳', checked: false },
+            { id: 5, text: '太陽眼鏡', checked: false },
+            { id: 6, text: '帽子', checked: false },
+            { id: 7, text: '泳衣/泳褲', checked: false },
+            { id: 8, text: '毛巾', checked: false },
+            { id: 9, text: '拖鞋/涼鞋', checked: false },
+            { id: 10, text: '手機充電器', checked: false },
+            { id: 11, text: '相機', checked: false },
+            { id: 12, text: '現金/信用卡', checked: false },
+            { id: 13, text: '藥品', checked: false },
+            { id: 14, text: '雨傘/雨衣', checked: false }
+        ];
+
+        function loadLuggageItems() {
+            const saved = localStorage.getItem('penghu-luggage');
+            return saved ? JSON.parse(saved) : defaultItems;
+        }
+
+        function saveLuggageItems(items) {
+            localStorage.setItem('penghu-luggage', JSON.stringify(items));
+        }
+
+        function renderLuggageList() {
+            const items = loadLuggageItems();
+            const list = document.getElementById('luggage-list');
+            list.innerHTML = items.map(item => `
+                <div class="flex items-center gap-3 bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-100 dark:border-slate-700">
+                    <input type="checkbox" ${item.checked ? 'checked' : ''} 
+                        onchange="toggleItem(${item.id})"
+                        class="w-5 h-5 rounded border-slate-300 text-primary focus:ring-primary" />
+                    <span class="${item.checked ? 'line-through text-slate-400' : ''} flex-1">${item.text}</span>
+                    <button onclick="deleteItem(${item.id})" class="text-slate-400 hover:text-red-500">
+                        <span class="material-icons-outlined text-sm">delete</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function toggleItem(id) {
+            const items = loadLuggageItems();
+            const item = items.find(i => i.id === id);
+            if (item) {
+                item.checked = !item.checked;
+                saveLuggageItems(items);
+                renderLuggageList();
+            }
+        }
+
+        function deleteItem(id) {
+            const items = loadLuggageItems().filter(i => i.id !== id);
+            saveLuggageItems(items);
+            renderLuggageList();
+        }
+
+        function addLuggageItem() {
+            const input = document.getElementById('new-item-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const items = loadLuggageItems();
+            const newId = Math.max(...items.map(i => i.id), 0) + 1;
+            items.push({ id: newId, text, checked: false });
+            saveLuggageItems(items);
+            renderLuggageList();
+            input.value = '';
+        }
+
+        // Enter 鍵新增
+        document.getElementById('new-item-input')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addLuggageItem();
+        });
+
+        // 初始化行李清單
+        renderLuggageList();
 
         // 註冊 Service Worker
         if ('serviceWorker' in navigator) {
